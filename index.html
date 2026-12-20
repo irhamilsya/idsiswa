@@ -43,7 +43,7 @@
   figcaption{font-weight:700;color:var(--maroon);margin-bottom:8px;letter-spacing:.6px;font-size:13px;text-transform:uppercase}
   .card{position:relative;width:min(340px,86vw);aspect-ratio:872/1332;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px rgba(77,6,12,.28);background:#fff;container-type:inline-size}
   .card>img.template{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .photo{position:absolute;left:25%;top:23.5%;width:51.5%;height:38.5%;border-radius:7%/5%;overflow:hidden}
+  .photo{position:absolute;left:24.3%;top:23.4%;width:52.5%;height:39.6%;border-radius:6%/4.5%;overflow:hidden;border:2px solid #d99a16;box-shadow:inset 0 0 0 2px rgba(255,248,236,.85)}
   .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .field{position:absolute;left:48.5%;width:44%;transform:translateY(-50%);font-weight:800;color:#4a0d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:5.4cqw}
   .field.nama{top:67.1%;font-size:5.2cqw}
@@ -257,12 +257,15 @@
   function render(){
     var d=formData();
     $("outNama").textContent=d.nama.toUpperCase();
+    var nl=d.nama.length;
+    $("outNama").style.fontSize=(nl<=12?5.2:nl<=16?4.4:nl<=20?3.8:3.2)+"cqw";
     $("outNisn").textContent=d.nisn;
     $("outKelas").textContent=d.kelas.toUpperCase();
     var hint=$("nisnHint");
     if(d.nisn&&!/^\d{10}$/.test(d.nisn)){hint.textContent="NISN harus tepat 10 digit angka (sekarang "+d.nisn.length+" karakter).";hint.className="hint bad";}
     else{hint.textContent="NISN terdiri dari 10 digit angka.";hint.className="hint";}
-    photoImg.style.transform="scale("+zoom.value+") translate("+geserX.value+"%, "+geserY.value+"%)";
+    photoImg.style.transform="scale("+zoom.value+")";
+    photoImg.style.objectPosition=(50+parseFloat(geserX.value))+"% "+(50+parseFloat(geserY.value))+"%";
     renderQR();
     try{localStorage.setItem("idsiswa-draft",JSON.stringify({nama:d.nama,nisn:d.nisn,kelas:d.kelas}));}catch(e){}
   }
@@ -561,12 +564,14 @@
     if(side==="front"){
       if(d.photo){
         var img=await loadImage(d.photo);
-        var bx=W*0.250,by=H*0.235,bw=W*0.515,bh=H*0.385;
+        var bx=W*0.243,by=H*0.234,bw=W*0.525,bh=H*0.396;
         ctx.save();roundRect(ctx,bx,by,bw,bh,W*0.035);ctx.clip();
         var scale=Math.max(bw/img.width,bh/img.height)*(d.zoom||1);
         var dw=img.width*scale,dh=img.height*scale;
         ctx.drawImage(img,bx+(bw-dw)/2+bw*(d.x||0)/100,by+(bh-dh)/2+bh*(d.y||0)/100,dw,dh);
         ctx.restore();
+        ctx.strokeStyle="#d99a16";ctx.lineWidth=5;
+        roundRect(ctx,bx,by,bw,bh,W*0.035);ctx.stroke();
       }
       ctx.fillStyle="#4a0d12";ctx.textBaseline="middle";ctx.textAlign="left";
       fitText(ctx,(d.nama||"").toUpperCase(),W*0.485,H*0.671,W*0.44,54);
