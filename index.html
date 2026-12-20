@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ID Siswa — SD Negeri 58 ULO</title>
-<meta name="description" content="Generator kartu pelajar SD Negeri 58 ULO: isi nama, NISN, kelas, dan foto, lalu unduh kartu depan-belakang lengkap dengan QR code.">
+<meta name="description" content="Generator kartu pelajar dan dashboard inventaris siswa SD Negeri 58 ULO: kelola data siswa, impor/ekspor massal, dan unduh kartu depan-belakang lengkap dengan QR code.">
 <link rel="icon" href="assets/template-front.jpg">
 <style>
   :root{
@@ -22,8 +22,8 @@
   .panel{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(122,12,20,.08)}
   .panel h2{margin:0 0 14px;font-size:18px;color:var(--maroon)}
   label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-  input[type=text],input[type=file]{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
-  input[type=text]:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+  input[type=text],input[type=file],input[type=search],select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
   .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
   .hint.bad{color:var(--warn);font-weight:600}
   .sliders{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -32,42 +32,67 @@
   .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   button{border:0;border-radius:11px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .08s,box-shadow .08s}
   button:active{transform:translateY(1px)}
+  button:disabled{opacity:.55;cursor:wait}
   .primary{background:linear-gradient(180deg,#a3131f,var(--maroon));color:#fff;box-shadow:0 6px 16px rgba(122,12,20,.28)}
   .gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#4d2c00;box-shadow:0 6px 16px rgba(232,169,28,.35)}
   .ghost{background:#fff;color:var(--maroon);border:1.5px solid var(--line)}
+  .danger{background:#fff;color:var(--warn);border:1.5px solid #f0c4c0}
   .small{padding:8px 12px;font-size:13.5px;border-radius:9px}
   .preview{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
   figure{margin:0;text-align:center}
   figcaption{font-weight:700;color:var(--maroon);margin-bottom:8px;letter-spacing:.6px;font-size:13px;text-transform:uppercase}
-  .card{position:relative;width:min(340px,86vw);aspect-ratio:872/1332;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px rgba(77,6,12,.28);background:#fff}
+  .card{position:relative;width:min(340px,86vw);aspect-ratio:872/1332;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px rgba(77,6,12,.28);background:#fff;container-type:inline-size}
   .card>img.template{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .photo{position:absolute;left:25%;top:23.5%;width:51.5%;height:38.5%;border-radius:7%/5%;overflow:hidden}
   .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .field{position:absolute;left:48.5%;width:44%;transform:translateY(-50%);font-weight:800;color:#4a0d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-  .field.nama{top:67.1%;font-size:clamp(13px,4.4cqw,19px)}
+  .field{position:absolute;left:48.5%;width:44%;transform:translateY(-50%);font-weight:800;color:#4a0d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:5.4cqw}
+  .field.nama{top:67.1%;font-size:5.2cqw}
   .field.nisn{top:73.6%;letter-spacing:1px}
   .field.kelas{top:80.2%}
-  .card{container-type:inline-size}
-  .field{font-size:5.4cqw}
-  .field.nama{font-size:5.2cqw}
   .qr{position:absolute;left:30.5%;top:26.8%;width:39%;aspect-ratio:1;background:#fff;border-radius:6%;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .qr img,.qr canvas,.qr table{width:92%!important;height:92%!important}
   .qr .placeholder{color:var(--muted);font-size:12px;padding:10px;text-align:center}
-  #studentList{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-  #studentList li{display:flex;gap:8px;align-items:center;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-  #studentList .who{flex:1;min-width:0}
-  #studentList .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #studentList .who span{font-size:12.5px;color:var(--muted)}
   .status{margin-top:14px;font-size:14px;min-height:20px}
   .status.ok{color:var(--ok);font-weight:600}
+  .status.bad{color:var(--warn);font-weight:600}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+
+  /* Dashboard admin */
+  .dashboard{grid-column:1/-1}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:28px;color:var(--maroon);line-height:1.1}
+  .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  @media(max-width:700px){.toolbar{grid-template-columns:1fr}}
+  .toolbar label{margin-top:0}
+  .bulk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  @media(max-width:700px){.bulk{grid-template-columns:1fr}}
+  .bulk label{margin-top:0}
+  .tablewrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;min-width:640px;background:#fff}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #f3e6cf;font-size:14.5px;vertical-align:middle}
+  th{background:var(--cream);color:var(--maroon);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:0}
+  td img.thumb{width:38px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .badge.ok{background:#e2f3e8;color:var(--ok)}
+  .badge.warn{background:#fdeceb;color:var(--warn)}
+  .rowbtns{display:flex;gap:6px}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  #printSheet{display:none}
   @media print{
+    @page{margin:8mm}
     body{background:#fff}
-    header,.panel,footer,.btnrow,.no-print{display:none!important}
+    header,.panel,footer,.no-print{display:none!important}
     main{display:block;padding:0}
     .preview{gap:10mm}
     .card{width:54mm;height:86mm;box-shadow:none;border-radius:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     figcaption{display:none}
+    body.sheet main{display:none!important}
+    body.sheet #printSheet{display:grid;grid-template-columns:repeat(3,54mm);gap:6mm;justify-content:center}
+    #printSheet img{width:54mm;height:86mm;object-fit:cover;border-radius:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
@@ -95,7 +120,7 @@
 
     <label for="foto">Foto siswa</label>
     <input type="file" id="foto" accept="image/*">
-    <div class="hint">Foto hanya diproses di perangkat ini, tidak diunggah ke server.</div>
+    <div class="hint">Foto hanya diproses dan disimpan di perangkat ini, tidak diunggah ke server.</div>
 
     <div class="sliders">
       <div><label for="zoom">Perbesar</label><input type="range" id="zoom" min="1" max="2.5" step="0.01" value="1"></div>
@@ -110,19 +135,10 @@
     </div>
 
     <div class="btnrow">
-      <button class="ghost small" id="tambah" type="button">+ Tambah ke daftar</button>
+      <button class="primary small" id="tambah" type="button">+ Simpan ke inventaris</button>
       <button class="ghost small" id="contoh" type="button">Isi contoh</button>
       <button class="ghost small" id="bersihkan" type="button">Bersihkan</button>
     </div>
-
-    <h2 style="margin-top:24px">Daftar Siswa</h2>
-    <div class="hint">Impor CSV dengan kolom <b>nama,nisn,kelas</b> untuk mengisi banyak siswa sekaligus.</div>
-    <label for="csv" style="margin-top:10px">Impor CSV</label>
-    <input type="file" id="csv" accept=".csv,text/csv">
-    <div class="btnrow">
-      <button class="ghost small" id="eksporCsv" type="button">Ekspor CSV</button>
-    </div>
-    <ul id="studentList"></ul>
     <div class="status" id="status" role="status"></div>
   </section>
 
@@ -147,204 +163,497 @@
       </figure>
     </div>
   </section>
+
+  <section class="panel dashboard" aria-label="Dashboard admin inventaris siswa">
+    <h2>Dashboard Admin — Inventaris Siswa</h2>
+    <div class="hint" style="margin:-6px 0 14px">Data tersimpan otomatis di browser perangkat ini. Gunakan <b>Backup JSON</b> secara berkala dan sebelum ganti perangkat.</div>
+
+    <div class="stats">
+      <div class="stat"><b id="statTotal">0</b><span>Total siswa</span></div>
+      <div class="stat"><b id="statKelas">0</b><span>Kelas / rombel</span></div>
+      <div class="stat"><b id="statFoto">0</b><span>Belum ada foto</span></div>
+      <div class="stat"><b id="statLengkap">0</b><span>Data lengkap</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div><label for="cari">Cari nama / NISN</label><input type="search" id="cari" placeholder="Ketik untuk mencari…"></div>
+      <div><label for="filterKelas">Filter kelas</label><select id="filterKelas"><option value="">Semua kelas</option></select></div>
+      <div><label for="urut">Urutkan</label>
+        <select id="urut">
+          <option value="kelas">Kelas, lalu nama</option>
+          <option value="nama">Nama A–Z</option>
+          <option value="baru">Terbaru disimpan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bulk">
+      <div><label for="csv">Impor CSV (nama,nisn,kelas)</label><input type="file" id="csv" accept=".csv,text/csv"></div>
+      <div><label for="fotoMassal">Foto massal (nama file = NISN)</label><input type="file" id="fotoMassal" accept="image/*" multiple></div>
+      <div><label for="restore">Restore backup JSON</label><input type="file" id="restore" accept=".json,application/json"></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="ghost small" id="templateCsv" type="button">Template CSV</button>
+      <button class="ghost small" id="eksporCsv" type="button">Ekspor CSV (hasil filter)</button>
+      <button class="ghost small" id="backup" type="button">Backup JSON (semua)</button>
+      <button class="gold small" id="unduhZip" type="button">Unduh semua kartu (ZIP)</button>
+      <button class="primary small" id="cetakMassal" type="button">Cetak massal (hasil filter)</button>
+      <button class="danger small" id="hapusSemua" type="button">Hapus semua data</button>
+    </div>
+    <div class="status" id="dashStatus" role="status"></div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Foto</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="studentRows"></tbody>
+      </table>
+      <div class="empty" id="emptyState">Belum ada siswa di inventaris. Isi formulir di atas lalu klik “Simpan ke inventaris”, atau impor CSV.</div>
+    </div>
+    <div class="hint" id="countInfo"></div>
+  </section>
 </main>
 
-<footer>idsiswa.my.id — Generator kartu pelajar SD Negeri 58 ULO. QR code berisi nama, NISN, dan kelas siswa.</footer>
+<div id="printSheet" aria-hidden="true"></div>
+<footer>idsiswa.my.id — Generator kartu pelajar &amp; inventaris siswa SD Negeri 58 ULO. QR code berisi nama, NISN, dan kelas siswa.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function(){
   "use strict";
-  var $ = function(id){ return document.getElementById(id); };
-  var nama=$("nama"), nisn=$("nisn"), kelas=$("kelas"), foto=$("foto");
-  var zoom=$("zoom"), geserX=$("geserX"), geserY=$("geserY");
-  var photoImg=$("photoImg"), qrBox=$("qrBox"), status=$("status");
-  var students=[];
+  var $=function(id){return document.getElementById(id);};
+  var nama=$("nama"),nisn=$("nisn"),kelas=$("kelas"),foto=$("foto");
+  var zoom=$("zoom"),geserX=$("geserX"),geserY=$("geserY");
+  var photoImg=$("photoImg"),qrBox=$("qrBox"),status=$("status"),dashStatus=$("dashStatus");
+  var STORE_KEY="idsiswa-students-v1";
+  var students=[],editingId=null,currentPhoto="";
 
-  function setStatus(msg, ok){ status.textContent=msg||""; status.className="status"+(ok?" ok":""); }
+  function setStatus(el,msg,kind){el.textContent=msg||"";el.className="status"+(kind?" "+kind:"");}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+  function slug(s){return (s||"siswa").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"siswa";}
 
-  function qrText(){
-    return "SD NEGERI 58 ULO\nNama: "+nama.value.trim()+"\nNISN: "+nisn.value.trim()+"\nKelas: "+kelas.value.trim();
+  function loadStudents(){
+    try{var raw=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");if(Array.isArray(raw))students=raw;}catch(e){students=[];}
   }
+  function saveStudents(){
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(students));return true;}
+    catch(e){setStatus(dashStatus,"Penyimpanan browser penuh. Ekspor Backup JSON lalu hapus sebagian foto/data.","bad");return false;}
+  }
+
+  function formData(){
+    return {nama:nama.value.trim(),nisn:nisn.value.trim(),kelas:kelas.value.trim(),
+      photo:currentPhoto,zoom:parseFloat(zoom.value),x:parseFloat(geserX.value),y:parseFloat(geserY.value)};
+  }
+  function qrText(d){return "SD NEGERI 58 ULO\nNama: "+d.nama+"\nNISN: "+d.nisn+"\nKelas: "+d.kelas;}
 
   function renderQR(){
     qrBox.innerHTML="";
-    if(!nama.value.trim() && !nisn.value.trim()){
-      qrBox.innerHTML='<span class="placeholder">QR code muncul setelah nama &amp; NISN diisi</span>';
-      return;
-    }
-    if(window.QRCode){
-      new QRCode(qrBox,{text:qrText(),width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
-    }else{
-      qrBox.innerHTML='<span class="placeholder">'+nisn.value.trim()+'</span>';
-    }
+    var d=formData();
+    if(!d.nama&&!d.nisn){qrBox.innerHTML='<span class="placeholder">QR code muncul setelah nama &amp; NISN diisi</span>';return;}
+    if(window.QRCode){new QRCode(qrBox,{text:qrText(d),width:512,height:512,correctLevel:QRCode.CorrectLevel.M});}
+    else{qrBox.innerHTML='<span class="placeholder">'+d.nisn+'</span>';}
   }
-
   function render(){
-    $("outNama").textContent = nama.value.trim().toUpperCase();
-    $("outNisn").textContent = nisn.value.trim();
-    $("outKelas").textContent = kelas.value.trim().toUpperCase();
-    var v=nisn.value.trim(), hint=$("nisnHint");
-    if(v && !/^\d{10}$/.test(v)){ hint.textContent="NISN harus tepat 10 digit angka (sekarang "+v.length+" karakter)."; hint.className="hint bad"; }
-    else { hint.textContent="NISN terdiri dari 10 digit angka."; hint.className="hint"; }
+    var d=formData();
+    $("outNama").textContent=d.nama.toUpperCase();
+    $("outNisn").textContent=d.nisn;
+    $("outKelas").textContent=d.kelas.toUpperCase();
+    var hint=$("nisnHint");
+    if(d.nisn&&!/^\d{10}$/.test(d.nisn)){hint.textContent="NISN harus tepat 10 digit angka (sekarang "+d.nisn.length+" karakter).";hint.className="hint bad";}
+    else{hint.textContent="NISN terdiri dari 10 digit angka.";hint.className="hint";}
     photoImg.style.transform="scale("+zoom.value+") translate("+geserX.value+"%, "+geserY.value+"%)";
     renderQR();
-    try{ localStorage.setItem("idsiswa-draft", JSON.stringify({nama:nama.value,nisn:nisn.value,kelas:kelas.value})); }catch(e){}
+    try{localStorage.setItem("idsiswa-draft",JSON.stringify({nama:d.nama,nisn:d.nisn,kelas:d.kelas}));}catch(e){}
   }
+  [nama,kelas,zoom,geserX,geserY].forEach(function(el){el.addEventListener("input",render);});
+  nisn.addEventListener("input",function(){nisn.value=nisn.value.replace(/\D/g,"").slice(0,10);render();});
 
-  [nama,nisn,kelas,zoom,geserX,geserY].forEach(function(el){ el.addEventListener("input",render); });
-  nisn.addEventListener("input",function(){ nisn.value=nisn.value.replace(/\D/g,"").slice(0,10); render(); });
-
-  foto.addEventListener("change",function(){
-    var f=foto.files[0]; if(!f) return;
-    var r=new FileReader();
-    r.onload=function(){ photoImg.src=r.result; photoImg.hidden=false; render(); setStatus("Foto dimuat. Atur perbesar/geser bila perlu.",true); };
-    r.readAsDataURL(f);
-  });
-
-  function loadImage(src){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=rej; i.src=src; }); }
-
-  function roundRect(ctx,x,y,w,h,r){
-    ctx.beginPath();
-    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
-  }
-
-  function fitText(ctx,text,x,y,maxW,base){
-    var size=base;
-    ctx.font="800 "+size+"px 'Segoe UI', Arial, sans-serif";
-    while(ctx.measureText(text).width>maxW && size>18){ size-=2; ctx.font="800 "+size+"px 'Segoe UI', Arial, sans-serif"; }
-    ctx.fillText(text,x,y);
-  }
-
-  async function makeCard(side){
-    var W=1090,H=1665;
-    var c=document.createElement("canvas"); c.width=W; c.height=H;
-    var ctx=c.getContext("2d");
-    var tpl=await loadImage(side==="front"?"assets/template-front.jpg":"assets/template-back.jpg");
-    ctx.drawImage(tpl,0,0,W,H);
-    if(side==="front"){
-      if(!photoImg.hidden && photoImg.src){
-        var img=await loadImage(photoImg.src);
-        var bx=W*0.250, by=H*0.235, bw=W*0.515, bh=H*0.385;
-        ctx.save(); roundRect(ctx,bx,by,bw,bh,W*0.035); ctx.clip();
-        var scale=Math.max(bw/img.width,bh/img.height)*parseFloat(zoom.value);
-        var dw=img.width*scale, dh=img.height*scale;
-        var dx=bx+(bw-dw)/2 + bw*parseFloat(geserX.value)/100;
-        var dy=by+(bh-dh)/2 + bh*parseFloat(geserY.value)/100;
-        ctx.drawImage(img,dx,dy,dw,dh);
-        ctx.restore();
-      }
-      ctx.fillStyle="#4a0d12"; ctx.textBaseline="middle"; ctx.textAlign="left";
-      fitText(ctx,nama.value.trim().toUpperCase(),W*0.485,H*0.671,W*0.44,54);
-      fitText(ctx,nisn.value.trim(),W*0.485,H*0.736,W*0.44,54);
-      fitText(ctx,kelas.value.trim().toUpperCase(),W*0.485,H*0.802,W*0.44,54);
-    }else{
-      var qx=W*0.305, qy=H*0.268, qs=W*0.390;
-      ctx.fillStyle="#ffffff"; roundRect(ctx,qx,qy,qs,qs,qs*0.06); ctx.fill();
-      var qrEl=qrBox.querySelector("img")||qrBox.querySelector("canvas");
-      if(qrEl){
-        var pad=qs*0.04;
-        ctx.drawImage(qrEl,qx+pad,qy+pad,qs-2*pad,qs-2*pad);
-      }else{
-        ctx.fillStyle="#4a0d12"; ctx.textAlign="center"; ctx.textBaseline="middle";
-        ctx.font="800 54px Arial"; ctx.fillText(nisn.value.trim(),qx+qs/2,qy+qs/2);
-      }
-    }
-    return c;
-  }
-
-  function download(canvas,filename){
-    var a=document.createElement("a");
-    a.download=filename; a.href=canvas.toDataURL("image/png"); a.click();
-  }
-  function slug(s){ return (s||"siswa").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"siswa"; }
-
-  $("unduhDepan").addEventListener("click",async function(){
-    if(!nama.value.trim()){ setStatus("Isi nama siswa dulu ya."); nama.focus(); return; }
-    download(await makeCard("front"),"kartu-"+slug(nama.value)+"-depan.png");
-    setStatus("Kartu depan diunduh.",true);
-  });
-  $("unduhBelakang").addEventListener("click",async function(){
-    if(!nama.value.trim()){ setStatus("Isi nama siswa dulu ya."); nama.focus(); return; }
-    download(await makeCard("back"),"kartu-"+slug(nama.value)+"-belakang.png");
-    setStatus("Kartu belakang diunduh.",true);
-  });
-  $("cetak").addEventListener("click",function(){ window.print(); });
-
-  $("contoh").addEventListener("click",function(){
-    nama.value="Siti Rahmawati"; nisn.value="0123456789"; kelas.value="IV A"; render();
-  });
-  $("bersihkan").addEventListener("click",function(){
-    nama.value=""; nisn.value=""; kelas.value=""; foto.value="";
-    photoImg.hidden=true; photoImg.removeAttribute("src");
-    zoom.value=1; geserX.value=0; geserY.value=0; render(); setStatus("");
-  });
-
-  function renderList(){
-    var ul=$("studentList"); ul.innerHTML="";
-    students.forEach(function(s,i){
-      var li=document.createElement("li");
-      var who=document.createElement("div"); who.className="who";
-      var b=document.createElement("b"); b.textContent=s.nama;
-      var span=document.createElement("span"); span.textContent=(s.nisn||"-")+" · Kelas "+(s.kelas||"-");
-      who.appendChild(b); who.appendChild(span);
-      var load=document.createElement("button"); load.className="ghost small"; load.textContent="Muat";
-      load.addEventListener("click",function(){
-        nama.value=s.nama; nisn.value=s.nisn; kelas.value=s.kelas;
-        if(s.photo){ photoImg.src=s.photo; photoImg.hidden=false; }
-        else { photoImg.hidden=true; photoImg.removeAttribute("src"); }
-        render(); window.scrollTo({top:0,behavior:"smooth"});
-      });
-      var del=document.createElement("button"); del.className="ghost small"; del.textContent="Hapus";
-      del.addEventListener("click",function(){ students.splice(i,1); renderList(); });
-      li.appendChild(who); li.appendChild(load); li.appendChild(del);
-      ul.appendChild(li);
+  function downscale(file){
+    return new Promise(function(resolve,reject){
+      var r=new FileReader();
+      r.onerror=reject;
+      r.onload=function(){
+        var img=new Image();
+        img.onerror=reject;
+        img.onload=function(){
+          var max=700,scale=Math.min(1,max/Math.max(img.width,img.height));
+          var c=document.createElement("canvas");
+          c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          resolve(c.toDataURL("image/jpeg",0.85));
+        };
+        img.src=r.result;
+      };
+      r.readAsDataURL(file);
     });
+  }
+  foto.addEventListener("change",async function(){
+    var f=foto.files[0];if(!f)return;
+    try{currentPhoto=await downscale(f);photoImg.src=currentPhoto;photoImg.hidden=false;render();
+      setStatus(status,"Foto dimuat. Atur perbesar/geser bila perlu.","ok");}
+    catch(e){setStatus(status,"Foto tidak bisa dibaca. Coba file gambar lain.","bad");}
+  });
+
+  function setForm(s){
+    nama.value=s.nama||"";nisn.value=s.nisn||"";kelas.value=s.kelas||"";
+    currentPhoto=s.photo||"";
+    if(currentPhoto){photoImg.src=currentPhoto;photoImg.hidden=false;}
+    else{photoImg.hidden=true;photoImg.removeAttribute("src");}
+    zoom.value=s.zoom||1;geserX.value=s.x||0;geserY.value=s.y||0;
+    render();
+  }
+  function clearForm(){
+    editingId=null;$("tambah").textContent="+ Simpan ke inventaris";
+    setForm({});foto.value="";setStatus(status,"");
+  }
+  $("bersihkan").addEventListener("click",clearForm);
+  $("contoh").addEventListener("click",function(){setForm({nama:"Siti Rahmawati",nisn:"0123456789",kelas:"IV A",photo:currentPhoto});});
+
+  function isComplete(s){return !!(s.nama&&/^\d{10}$/.test(s.nisn||"")&&s.kelas&&s.photo);}
+  function duplicateNisn(s){
+    if(!s.nisn)return false;
+    return students.filter(function(o){return o.nisn===s.nisn;}).length>1;
   }
 
   $("tambah").addEventListener("click",function(){
-    if(!nama.value.trim()){ setStatus("Isi nama siswa dulu sebelum menambah ke daftar."); return; }
-    students.push({nama:nama.value.trim(),nisn:nisn.value.trim(),kelas:kelas.value.trim(),
-      photo:(!photoImg.hidden&&photoImg.src)?photoImg.src:""});
-    renderList(); setStatus(nama.value.trim()+" ditambahkan ke daftar ("+students.length+" siswa).",true);
+    var d=formData();
+    if(!d.nama){setStatus(status,"Isi nama siswa dulu ya.","bad");nama.focus();return;}
+    var existing=null;
+    if(editingId)existing=students.find(function(s){return s.id===editingId;});
+    if(!existing&&d.nisn){
+      var dup=students.find(function(s){return s.nisn===d.nisn;});
+      if(dup){
+        if(!confirm("NISN "+d.nisn+" sudah ada atas nama "+dup.nama+". Perbarui data tersebut?"))return;
+        existing=dup;
+      }
+    }
+    if(existing){Object.assign(existing,d,{updatedAt:Date.now()});editingId=existing.id;}
+    else{var rec=Object.assign({id:uid(),createdAt:Date.now(),updatedAt:Date.now()},d);students.push(rec);editingId=rec.id;}
+    $("tambah").textContent="Perbarui data siswa";
+    if(saveStudents())setStatus(status,d.nama+" tersimpan di inventaris ("+students.length+" siswa).","ok");
+    renderDashboard();
   });
 
+  /* ---------- Dashboard ---------- */
+  function filteredStudents(){
+    var q=$("cari").value.trim().toLowerCase(),fk=$("filterKelas").value;
+    var list=students.filter(function(s){
+      if(fk&&(s.kelas||"")!==fk)return false;
+      if(q&&(s.nama.toLowerCase().indexOf(q)<0&&(s.nisn||"").indexOf(q)<0))return false;
+      return true;
+    });
+    var mode=$("urut").value;
+    list.sort(function(a,b){
+      if(mode==="nama")return a.nama.localeCompare(b.nama,"id");
+      if(mode==="baru")return (b.updatedAt||0)-(a.updatedAt||0);
+      return (a.kelas||"").localeCompare(b.kelas||"","id",{numeric:true})||a.nama.localeCompare(b.nama,"id");
+    });
+    return list;
+  }
+
+  function renderDashboard(){
+    $("statTotal").textContent=students.length;
+    var kelasSet={};students.forEach(function(s){if(s.kelas)kelasSet[s.kelas]=1;});
+    $("statKelas").textContent=Object.keys(kelasSet).length;
+    $("statFoto").textContent=students.filter(function(s){return !s.photo;}).length;
+    $("statLengkap").textContent=students.filter(isComplete).length;
+
+    var sel=$("filterKelas"),cur=sel.value;
+    sel.innerHTML='<option value="">Semua kelas</option>';
+    Object.keys(kelasSet).sort(function(a,b){return a.localeCompare(b,"id",{numeric:true});}).forEach(function(k){
+      var o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o);
+    });
+    sel.value=kelasSet[cur]?cur:"";
+
+    var list=filteredStudents(),tbody=$("studentRows");
+    tbody.innerHTML="";
+    list.forEach(function(s){
+      var tr=document.createElement("tr");
+      var tdFoto=document.createElement("td");
+      if(s.photo){var im=document.createElement("img");im.className="thumb";im.src=s.photo;im.alt="Foto "+s.nama;tdFoto.appendChild(im);}
+      else tdFoto.textContent="—";
+      var tdNama=document.createElement("td");tdNama.textContent=s.nama;
+      var tdNisn=document.createElement("td");tdNisn.textContent=s.nisn||"—";
+      var tdKelas=document.createElement("td");tdKelas.textContent=s.kelas||"—";
+      var tdStatus=document.createElement("td");
+      var badge=document.createElement("span");
+      if(duplicateNisn(s)){badge.className="badge warn";badge.textContent="NISN duplikat";}
+      else if(isComplete(s)){badge.className="badge ok";badge.textContent="Lengkap";}
+      else{badge.className="badge warn";badge.textContent=!s.photo?"Belum ada foto":(!/^\d{10}$/.test(s.nisn||"")?"NISN belum valid":"Belum lengkap");}
+      tdStatus.appendChild(badge);
+      var tdAksi=document.createElement("td");
+      var wrap=document.createElement("div");wrap.className="rowbtns";
+      var load=document.createElement("button");load.className="ghost small";load.textContent="Muat";
+      load.addEventListener("click",function(){
+        editingId=s.id;$("tambah").textContent="Perbarui data siswa";setForm(s);
+        window.scrollTo({top:0,behavior:"smooth"});
+        setStatus(status,"Memuat data "+s.nama+". Ubah lalu klik Perbarui.","ok");
+      });
+      var del=document.createElement("button");del.className="danger small";del.textContent="Hapus";
+      del.addEventListener("click",function(){
+        if(!confirm("Hapus "+s.nama+" dari inventaris?"))return;
+        students=students.filter(function(o){return o.id!==s.id;});
+        if(editingId===s.id)clearForm();
+        saveStudents();renderDashboard();
+        setStatus(dashStatus,s.nama+" dihapus dari inventaris.","ok");
+      });
+      wrap.appendChild(load);wrap.appendChild(del);tdAksi.appendChild(wrap);
+      [tdFoto,tdNama,tdNisn,tdKelas,tdStatus,tdAksi].forEach(function(td){tr.appendChild(td);});
+      tbody.appendChild(tr);
+    });
+    $("emptyState").style.display=students.length?"none":"block";
+    $("countInfo").textContent=students.length?("Menampilkan "+list.length+" dari "+students.length+" siswa."):"";
+  }
+  ["cari","filterKelas","urut"].forEach(function(id){
+    $(id).addEventListener("input",renderDashboard);
+    $(id).addEventListener("change",renderDashboard);
+  });
+  $("hapusSemua").addEventListener("click",function(){
+    if(!students.length)return;
+    if(!confirm("Hapus SEMUA "+students.length+" data siswa dari perangkat ini? Pastikan sudah Backup JSON."))return;
+    students=[];saveStudents();clearForm();renderDashboard();
+    setStatus(dashStatus,"Semua data inventaris dihapus.","ok");
+  });
+
+  /* ---------- Bulk: CSV, backup, foto massal ---------- */
+  function downloadBlob(blob,filename){
+    var a=document.createElement("a");a.download=filename;
+    a.href=URL.createObjectURL(blob);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  }
+  function toCSV(rows){
+    return "\ufeff"+rows.map(function(r){
+      return r.map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}).join(",");
+    }).join("\r\n");
+  }
+  function parseCSV(text){
+    var firstLine=(text.split(/\r?\n/)[0]||"");
+    var delim=firstLine.indexOf(";")>firstLine.indexOf(",")?";":",";
+    var rows=[],row=[],field="",inQ=false,i,c;
+    for(i=0;i<text.length;i++){
+      c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else inQ=false;}
+        else field+=c;
+      }else if(c==='"')inQ=true;
+      else if(c===delim){row.push(field);field="";}
+      else if(c==="\n"||c==="\r"){
+        if(c==="\r"&&text[i+1]==="\n")i++;
+        row.push(field);field="";
+        if(row.some(function(v){return v.trim();}))rows.push(row);
+        row=[];
+      }else field+=c;
+    }
+    row.push(field);
+    if(row.some(function(v){return v.trim();}))rows.push(row);
+    return rows;
+  }
+  function upsertStudent(d){
+    var existing=null;
+    if(d.nisn)existing=students.find(function(s){return s.nisn===d.nisn;});
+    if(existing){Object.assign(existing,d,{updatedAt:Date.now()});return "updated";}
+    students.push(Object.assign({id:uid(),createdAt:Date.now(),updatedAt:Date.now()},d));
+    return "added";
+  }
+
   $("csv").addEventListener("change",function(){
-    var f=$("csv").files[0]; if(!f) return;
+    var f=$("csv").files[0];if(!f)return;
     var r=new FileReader();
     r.onload=function(){
-      var lines=String(r.result).split(/\r?\n/).filter(function(l){return l.trim();});
-      var added=0;
-      lines.forEach(function(line,idx){
-        var parts=line.split(/[;,]/).map(function(p){return p.trim().replace(/^"|"$/g,"");});
-        if(idx===0 && /nama/i.test(parts[0])) return;
-        if(!parts[0]) return;
-        students.push({nama:parts[0],nisn:(parts[1]||"").replace(/\D/g,""),kelas:parts[2]||"",photo:""});
-        added++;
-      });
-      renderList();
-      setStatus(added+" siswa diimpor dari CSV. Klik Muat untuk membuat kartunya.",added>0);
+      var rows=parseCSV(String(r.result).replace(/^\ufeff/,""));
+      if(!rows.length){setStatus(dashStatus,"File CSV kosong.","bad");return;}
+      var head=rows[0].map(function(h){return h.trim().toLowerCase().replace(/[^a-z]/g,"");});
+      var iNama=head.findIndex(function(h){return h==="nama"||h==="namalengkap"||h==="name";});
+      var iNisn=head.indexOf("nisn"),iKelas=head.findIndex(function(h){return h==="kelas"||h==="rombel"||h==="class";});
+      var start=0;
+      if(iNama>=0){start=1;}
+      else{iNama=0;iNisn=1;iKelas=2;}
+      var added=0,updated=0,skipped=0;
+      for(var i=start;i<rows.length;i++){
+        var p=rows[i],d={nama:(p[iNama]||"").trim(),
+          nisn:(p[iNisn]||"").replace(/\D/g,"").slice(0,10),
+          kelas:iKelas>=0?(p[iKelas]||"").trim():""};
+        if(!d.nama){skipped++;continue;}
+        if(upsertStudent(d)==="added")added++;else updated++;
+      }
+      saveStudents();renderDashboard();
+      setStatus(dashStatus,"Impor selesai: "+added+" ditambah, "+updated+" diperbarui (NISN sama), "+skipped+" dilewati.","ok");
+      $("csv").value="";
     };
     r.readAsText(f);
   });
 
+  $("templateCsv").addEventListener("click",function(){
+    downloadBlob(new Blob([toCSV([["nama","nisn","kelas"],["Siti Rahmawati","0123456789","IV A"],["Budi Santoso","0123456788","IV A"]])],{type:"text/csv"}),"template-data-siswa.csv");
+  });
   $("eksporCsv").addEventListener("click",function(){
-    var rows=[["nama","nisn","kelas"]];
-    var src=students.length?students:[{nama:nama.value,nisn:nisn.value,kelas:kelas.value}];
-    src.forEach(function(s){ rows.push([s.nama,s.nisn,s.kelas]); });
-    var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v||"").replace(/"/g,'""')+'"';}).join(",");}).join("\n");
-    var a=document.createElement("a");
-    a.download="data-siswa.csv";
-    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-    a.click(); URL.revokeObjectURL(a.href);
+    var list=filteredStudents();
+    if(!list.length){setStatus(dashStatus,"Tidak ada data untuk diekspor (cek filter).","bad");return;}
+    var rows=[["nama","nisn","kelas","status"]];
+    list.forEach(function(s){rows.push([s.nama,s.nisn,s.kelas,isComplete(s)?"Lengkap":"Belum lengkap"]);});
+    downloadBlob(new Blob([toCSV(rows)],{type:"text/csv"}),"data-siswa-idsiswa.csv");
+    setStatus(dashStatus,list.length+" data diekspor ke CSV.","ok");
+  });
+  $("backup").addEventListener("click",function(){
+    if(!students.length){setStatus(dashStatus,"Inventaris masih kosong.","bad");return;}
+    var payload={app:"idsiswa.my.id",version:1,exportedAt:new Date().toISOString(),students:students};
+    downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),"backup-inventaris-siswa.json");
+    setStatus(dashStatus,"Backup "+students.length+" siswa (termasuk foto) diunduh.","ok");
+  });
+  $("restore").addEventListener("change",function(){
+    var f=$("restore").files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var data=JSON.parse(String(r.result));
+        var arr=Array.isArray(data)?data:data.students;
+        if(!Array.isArray(arr))throw new Error("format");
+        var added=0,updated=0;
+        arr.forEach(function(s){
+          if(!s||!s.nama)return;
+          var d={nama:String(s.nama),nisn:String(s.nisn||"").replace(/\D/g,"").slice(0,10),
+            kelas:String(s.kelas||""),photo:s.photo||"",zoom:s.zoom||1,x:s.x||0,y:s.y||0};
+          if(upsertStudent(d)==="added")added++;else updated++;
+        });
+        saveStudents();renderDashboard();
+        setStatus(dashStatus,"Restore selesai: "+added+" ditambah, "+updated+" diperbarui.","ok");
+      }catch(e){setStatus(dashStatus,"File backup tidak valid.","bad");}
+      $("restore").value="";
+    };
+    r.readAsText(f);
   });
 
+  $("fotoMassal").addEventListener("change",async function(){
+    var files=Array.from($("fotoMassal").files);
+    if(!files.length)return;
+    var matched=0,unmatched=[];
+    for(var i=0;i<files.length;i++){
+      var m=files[i].name.match(/\d{10}/);
+      var target=m?students.find(function(s){return s.nisn===m[0];}):null;
+      if(!target){unmatched.push(files[i].name);continue;}
+      try{
+        target.photo=await downscale(files[i]);target.updatedAt=Date.now();matched++;
+        if(editingId===target.id)setForm(target);
+      }catch(e){unmatched.push(files[i].name);}
+    }
+    saveStudents();renderDashboard();
+    setStatus(dashStatus,"Foto massal: "+matched+" terpasang"+(unmatched.length?(", "+unmatched.length+" tidak cocok (nama file harus memuat NISN 10 digit): "+unmatched.slice(0,3).join(", ")+(unmatched.length>3?"…":"")):"")+".",matched?"ok":"bad");
+    $("fotoMassal").value="";
+  });
+
+  /* ---------- Pembuatan kartu ---------- */
+  function loadImage(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function fitText(ctx,text,x,y,maxW,base){
+    var size=base;ctx.font="800 "+size+"px 'Segoe UI', Arial, sans-serif";
+    while(ctx.measureText(text).width>maxW&&size>18){size-=2;ctx.font="800 "+size+"px 'Segoe UI', Arial, sans-serif";}
+    ctx.fillText(text,x,y);
+  }
+  async function makeCard(side,d){
+    var W=1090,H=1665,c=document.createElement("canvas");c.width=W;c.height=H;
+    var ctx=c.getContext("2d");
+    var tpl=await loadImage(side==="front"?"assets/template-front.jpg":"assets/template-back.jpg");
+    ctx.drawImage(tpl,0,0,W,H);
+    if(side==="front"){
+      if(d.photo){
+        var img=await loadImage(d.photo);
+        var bx=W*0.250,by=H*0.235,bw=W*0.515,bh=H*0.385;
+        ctx.save();roundRect(ctx,bx,by,bw,bh,W*0.035);ctx.clip();
+        var scale=Math.max(bw/img.width,bh/img.height)*(d.zoom||1);
+        var dw=img.width*scale,dh=img.height*scale;
+        ctx.drawImage(img,bx+(bw-dw)/2+bw*(d.x||0)/100,by+(bh-dh)/2+bh*(d.y||0)/100,dw,dh);
+        ctx.restore();
+      }
+      ctx.fillStyle="#4a0d12";ctx.textBaseline="middle";ctx.textAlign="left";
+      fitText(ctx,(d.nama||"").toUpperCase(),W*0.485,H*0.671,W*0.44,54);
+      fitText(ctx,d.nisn||"",W*0.485,H*0.736,W*0.44,54);
+      fitText(ctx,(d.kelas||"").toUpperCase(),W*0.485,H*0.802,W*0.44,54);
+    }else{
+      var qx=W*0.305,qy=H*0.268,qs=W*0.390;
+      ctx.fillStyle="#ffffff";roundRect(ctx,qx,qy,qs,qs,qs*0.06);ctx.fill();
+      var qrEl=null;
+      if(window.QRCode){
+        var tmp=document.createElement("div");
+        new QRCode(tmp,{text:qrText(d),width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
+        qrEl=tmp.querySelector("canvas")||tmp.querySelector("img");
+      }
+      if(qrEl){var pad=qs*0.04;ctx.drawImage(qrEl,qx+pad,qy+pad,qs-2*pad,qs-2*pad);}
+      else{ctx.fillStyle="#4a0d12";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.font="800 54px Arial";ctx.fillText(d.nisn||"",qx+qs/2,qy+qs/2);}
+    }
+    return c;
+  }
+  function downloadCanvas(canvas,filename){
+    var a=document.createElement("a");a.download=filename;a.href=canvas.toDataURL("image/png");a.click();
+  }
+  $("unduhDepan").addEventListener("click",async function(){
+    var d=formData();if(!d.nama){setStatus(status,"Isi nama siswa dulu ya.","bad");nama.focus();return;}
+    downloadCanvas(await makeCard("front",d),"kartu-"+slug(d.nama)+"-depan.png");
+    setStatus(status,"Kartu depan diunduh.","ok");
+  });
+  $("unduhBelakang").addEventListener("click",async function(){
+    var d=formData();if(!d.nama){setStatus(status,"Isi nama siswa dulu ya.","bad");nama.focus();return;}
+    downloadCanvas(await makeCard("back",d),"kartu-"+slug(d.nama)+"-belakang.png");
+    setStatus(status,"Kartu belakang diunduh.","ok");
+  });
+  $("cetak").addEventListener("click",function(){window.print();});
+
+  $("unduhZip").addEventListener("click",async function(){
+    var list=filteredStudents();
+    if(!list.length){setStatus(dashStatus,"Tidak ada siswa untuk diunduh (cek filter).","bad");return;}
+    if(!window.JSZip){setStatus(dashStatus,"Komponen ZIP belum termuat. Cek koneksi lalu coba lagi.","bad");return;}
+    var btn=$("unduhZip");btn.disabled=true;
+    try{
+      var zip=new JSZip();
+      for(var i=0;i<list.length;i++){
+        var s=list[i];
+        setStatus(dashStatus,"Membuat kartu "+(i+1)+" dari "+list.length+": "+s.nama+"…");
+        var base=(s.kelas?slug(s.kelas)+"/":"")+slug(s.nama)+"-"+(s.nisn||"tanpa-nisn");
+        var front=await makeCard("front",s),back=await makeCard("back",s);
+        zip.file(base+"-depan.png",await new Promise(function(r){front.toBlob(r,"image/png");}));
+        zip.file(base+"-belakang.png",await new Promise(function(r){back.toBlob(r,"image/png");}));
+      }
+      setStatus(dashStatus,"Mengompres ZIP…");
+      var blob=await zip.generateAsync({type:"blob"});
+      downloadBlob(blob,"kartu-siswa-idsiswa.zip");
+      setStatus(dashStatus,"ZIP berisi "+(list.length*2)+" kartu ("+list.length+" siswa) diunduh.","ok");
+    }catch(e){setStatus(dashStatus,"Gagal membuat ZIP. Coba kurangi jumlah siswa lewat filter kelas.","bad");}
+    btn.disabled=false;
+  });
+
+  $("cetakMassal").addEventListener("click",async function(){
+    var list=filteredStudents();
+    if(!list.length){setStatus(dashStatus,"Tidak ada siswa untuk dicetak (cek filter).","bad");return;}
+    var btn=$("cetakMassal");btn.disabled=true;
+    try{
+      var sheet=$("printSheet");sheet.innerHTML="";
+      for(var i=0;i<list.length;i++){
+        setStatus(dashStatus,"Menyiapkan cetakan "+(i+1)+" dari "+list.length+": "+list[i].nama+"…");
+        var front=await makeCard("front",list[i]),back=await makeCard("back",list[i]);
+        [front,back].forEach(function(cv){
+          var im=document.createElement("img");im.src=cv.toDataURL("image/jpeg",0.92);sheet.appendChild(im);
+        });
+      }
+      setStatus(dashStatus,list.length+" pasang kartu siap dicetak (ukuran 54×86 mm).","ok");
+      document.body.classList.add("sheet");
+      setTimeout(function(){window.print();},150);
+    }catch(e){setStatus(dashStatus,"Gagal menyiapkan cetakan massal.","bad");}
+    btn.disabled=false;
+  });
+  window.addEventListener("afterprint",function(){document.body.classList.remove("sheet");});
+
+  /* ---------- Inisialisasi ---------- */
+  loadStudents();
   try{
     var draft=JSON.parse(localStorage.getItem("idsiswa-draft")||"null");
-    if(draft){ nama.value=draft.nama||""; nisn.value=draft.nisn||""; kelas.value=draft.kelas||""; }
+    if(draft){nama.value=draft.nama||"";nisn.value=draft.nisn||"";kelas.value=draft.kelas||"";}
   }catch(e){}
   render();
+  renderDashboard();
 })();
 </script>
 </body>
