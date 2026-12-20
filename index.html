@@ -490,14 +490,14 @@
   $("eksporCsv").addEventListener("click",function(){
     var list=filteredStudents();
     if(!list.length){setStatus(dashStatus,"Tidak ada data untuk diekspor (cek filter).","bad");return;}
-    var rows=[["nama","nisn","kelas","status"]];
-    list.forEach(function(s){rows.push([s.nama,s.nisn,s.kelas,isComplete(s)?"Lengkap":"Belum lengkap"]);});
+    var rows=[["nama","nisn","kelas","status","id_qr_code"]];
+    list.forEach(function(s){rows.push([s.nama,s.nisn,s.kelas,isComplete(s)?"Lengkap":"Belum lengkap",qrText(s)]);});
     downloadBlob(new Blob([toCSV(rows)],{type:"text/csv"}),"data-siswa-idsiswa.csv");
     setStatus(dashStatus,list.length+" data diekspor ke CSV.","ok");
   });
   $("backup").addEventListener("click",function(){
     if(!students.length){setStatus(dashStatus,"Inventaris masih kosong.","bad");return;}
-    var payload={app:"idsiswa.my.id",version:1,exportedAt:new Date().toISOString(),students:students};
+    var payload={app:"idsiswa.my.id",version:1,exportedAt:new Date().toISOString(),students:students.map(function(s){return Object.assign({},s,{id_qr_code:qrText(s)});})};
     downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),"backup-inventaris-siswa.json");
     setStatus(dashStatus,"Backup "+students.length+" siswa (termasuk foto) diunduh.","ok");
   });

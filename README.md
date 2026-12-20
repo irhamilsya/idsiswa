@@ -17,8 +17,8 @@ Generator kartu pelajar dan dashboard inventaris siswa berbasis web untuk domain
 - Statistik: total siswa, kelas/rombel, belum ada foto, data lengkap
 - Pencarian nama/NISN, filter kelas, pengurutan, status kelengkapan & peringatan NISN duplikat
 - Impor CSV (`nama,nisn,kelas`, NISN sama = perbarui) dan template CSV
-- Ekspor CSV hasil filter (siap dibuka di Excel)
-- Backup & restore JSON seluruh inventaris termasuk foto
+- Ekspor CSV hasil filter (siap dibuka di Excel), termasuk kolom `id_qr_code` berisi teks persis yang terkandung dalam QR code kartu
+- Backup & restore JSON seluruh inventaris termasuk foto dan field `id_qr_code` per siswa
 - Foto massal: nama file memuat NISN 10 digit, otomatis terpasang ke siswa yang cocok
 - Unduh semua kartu hasil filter sebagai ZIP (depan + belakang, terkelompok per kelas)
 - Cetak massal hasil filter ukuran 54 × 86 mm
